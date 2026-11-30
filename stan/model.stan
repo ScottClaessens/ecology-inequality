@@ -10,6 +10,8 @@ data {
 parameters {
   vector[N_tree] eta_anc;      // ancestral states
   ordered[2] cuts;             // cut points
+  real<lower=0> alpha;         // selection rate
+  real theta;                  // optimum value
   real<lower=0> sigma;         // drift rate
   array[N_tree, N_seg] real z; // drift z-scores
 }
@@ -19,7 +21,9 @@ transformed parameters {
     eta[t, node_seq[t, 1]] = eta_anc[t];
     for (i in 2:N_seg) {
       eta[t, node_seq[t, i]] = 
-        eta[t, parent[t, i]] + (sigma * sqrt(ts[t, i]) * z[t, i]);
+        eta[t, parent[t, i]] + 
+        (alpha * (theta - eta[t, parent[t, i]]) * ts[t, i]) + // selection
+        (sigma * sqrt(ts[t, i]) * z[t, i]);                   // drift
     }
   }
 }
@@ -27,6 +31,8 @@ model {
   // prior
   eta_anc ~ normal(0, 1);
   cuts ~ normal(0, 3);
+  alpha ~ exponential(1);
+  theta ~ normal(0, 1);
   sigma ~ exponential(1);
   for (t in 1:N_tree) {
     for (i in 1:N_seg) {
