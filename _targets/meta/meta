@@ -14,11 +14,13 @@ tree_id|stem|9d22e15ec38e234a|33513a2379fc1c06|d30329012d3dc0b6|735631478||t2078
 locations|stem|2d9979dea29cb919|a7f11fc1704a9c8d|8705efbc44f35351|-1299370672||t20784.629983901s|s415570b|415570|rds|local|vector|||669.665|incomplete final line found on 'data/locations/edge6636-March-2023.trees'|
 stan_data|stem|cef93ac50416e5fa|3773f0e02f5f62a3|280334515fea7e9a|2113801197||t20787.6180947375s|s20801b|20801|rds|local|vector|||0.321||
 fit_data|stem|ebed2654a0838b10|77b402edb6b70a79|75a1b896507633b4|2045157859||t20787.6346094081s|s20949b|20949|qs|local|vector|||0||
+fit_file_model|stem|9428d29775638663|54a560e19a79606d|2c530c1562a7fbd1|1720039687|stan/model.stan|t20787.6756407414s|s1550b|1550|file|local|vector|||0||
+fit_mcmc_model|stem|0056c28e67517a2c|c93327dae4ad57ac|bebbfa8876cbe123|-1258408334||t20787.6783582636s|s94027447b|94027447|qs|local|vector|||221.971||
+fit_diagnostics_model|stem|b0036d5eaeb44b61|99c0b3ae17211f24|5e2176d61e3b12b5|1035351838||t20787.6783596982s|s73676b|73676|fst_tbl|local|vector|||0.001||
+fit_summary_model|stem|2a817b6d4dde886e|76a50aa46cf0de81|da38c3c3731dffc0|1412698824||t20787.6785161254s|s295673b|295673|fst_tbl|local|vector|||13.445|The ESS has been capped to avoid unstable estimates.. The ESS has been capped to avoid unstable estimates.. The ESS has been capped to avoid unstable estimates.|
+fit_draws_model|stem|4007b29ebe190208|c2057211be62d528|5e2176d61e3b12b5|825927751||t20787.6785215252s|s110998739b|110998739|fst_tbl|local|vector|||0.234||
 load_location_data|function|8b64f3dd728f6edf
+plot_predictive_check|function|38e43d7c980baf0c
 load_dplace_data|function|0feb083e1eaa4b14
 create_stan_data_list|function|d373ebe800e125fe
-fit_file_model|stem|2e58a7861932f364|54a560e19a79606d|2c530c1562a7fbd1|1720039687|stan/model.stan|t20787.6399834936s|s1345b|1345|file|local|vector|||0||
-fit_mcmc_model|stem|7fa82cedae7e2345|c93327dae4ad57ac|7306f201a2555393|-1258408334||t20787.6416520913s|s90834922b|90834922|qs|local|vector|||136.209||
-fit_diagnostics_model|stem|0cd7c5207cbe59b1|99c0b3ae17211f24|f9763fa40ca41159|1035351838||t20787.641653419s|s73666b|73666|fst_tbl|local|vector|||0||
-fit_summary_model|stem|4aaf99d2418e1213|76a50aa46cf0de81|b0ef758f7c7786ea|1412698824||t20787.6417797849s|s260117b|260117|fst_tbl|local|vector|||10.843||
-fit_draws_model|stem|407654b18ba81329|c2057211be62d528|f9763fa40ca41159|825927751||t20787.6417837612s|s105701896b|105701896|fst_tbl|local|vector|||0.154||
+plot_pp_check|stem|d710952ac7f31c02|70aa716742aef36a|9344d14762674a99|1602978789||t20787.6864498172s|s1609523b|1609523|rds|local|vector|||0.842||

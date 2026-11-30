@@ -19,7 +19,7 @@ transformed parameters {
     eta[t, node_seq[t, 1]] = eta_anc[t];
     for (i in 2:N_seg) {
       eta[t, node_seq[t, i]] = 
-        eta[t, parent[t, i]] + (sigma * ts[t, i] * z[t, i]);
+        eta[t, parent[t, i]] + (sigma * sqrt(ts[t, i]) * z[t, i]);
     }
   }
 }
@@ -41,5 +41,13 @@ model {
       lp[t] += ordered_logistic_lpmf(y[i] | eta[t, i], cuts);
     }
     target += log_sum_exp(lp);
+  }
+}
+generated quantities {
+  array[N_tree, N_tips] real yrep; // predictive checks
+  for (i in 1:N_tips) {
+    for (t in 1:N_tree) {
+      yrep[t, i] = ordered_logistic_rng(eta[t, i], cuts);
+    }
   }
 }

@@ -98,6 +98,13 @@ list(
   ),
   
   # ─────────────────────────────────────────
+  # Plot model results
+  # ─────────────────────────────────────────
+  
+  # plot predictive check
+  tar_target(plot_pp_check, plot_predictive_check(fit_data, fit_draws_model)),
+  
+  # ─────────────────────────────────────────
   # Session info
   # ─────────────────────────────────────────
   
