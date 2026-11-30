@@ -1,6 +1,10 @@
+options(tidyverse.quiet = TRUE)
+library(stantargets)
 library(targets)
 library(tarchetypes)
-tar_option_set(packages = c("ape", "phangorn", "tidyverse", "treeio"))
+tar_option_set(
+  packages = c("ape", "cmdstanr", "phangorn", "tidyverse", "treeio")
+)
 tar_source()
 
 # pipeline
@@ -77,6 +81,21 @@ list(
   
   # load location data
   tar_target(locations, load_location_data(locations_file, tree_id)),
+  
+  # ─────────────────────────────────────────
+  # Fit model
+  # ─────────────────────────────────────────
+  
+  # create data list for stan
+  tar_target(stan_data, create_stan_data_list(data, locations, tree, tree_id)),
+  
+  # fit model
+  tar_stan_mcmc(
+    model,
+    stan_files = "stan/model.stan",
+    data = stan_data,
+    parallel_chains = 4
+  ),
   
   # ─────────────────────────────────────────
   # Session info

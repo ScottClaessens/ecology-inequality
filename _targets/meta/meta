@@ -11,8 +11,16 @@ npp|stem|128192483b2a2a71|34f993cd2fda7986|ba0d32d56196f68f|1750055384||t20782.8
 world_regions|stem|751f4dd57aa3fdaa|fa47a4ae1d715560|943febb800e9a6cf|1968630109||t20782.8283192546s|s3421b|3421|rds|local|vector|||0.013||
 dplace_societies_url|stem|c3caf7f2ccd75161|aee14d29acec2be0|2c530c1562a7fbd1|17396771|https://raw.githubusercontent.com/D-PLACE/dplace-cldf/6c2008c187a297d1955b41d8ae80d8e31d404f6c/cldf/societies.csv|t20783.4804291039s||0|url|local|vector|||0.695||
 data|stem|8505d2404cfc51ef|ebe92427f595309c|65a12e6d19cd901a|33550471||t20784.617897331s|s31268b|31268|rds|local|vector|||14.95||
-load_location_data|function|8b64f3dd728f6edf
-load_dplace_data|function|0feb083e1eaa4b14
 locations_file|stem|bfd70bb6f65a5b15|224983aec62af59f|2c530c1562a7fbd1|-1312723698|data/locations/edge6636-March-2023.trees|t20774.4586786625s|s1151167650b|1151167650|file|local|vector|||0.669||
 tree_id|stem|9d22e15ec38e234a|33513a2379fc1c06|d30329012d3dc0b6|735631478||t20784.6222323821s|s51b|51|rds|local|vector|||0||
 locations|stem|2d9979dea29cb919|a7f11fc1704a9c8d|8705efbc44f35351|-1299370672||t20784.629983901s|s415570b|415570|rds|local|vector|||669.665|incomplete final line found on 'data/locations/edge6636-March-2023.trees'|
+stan_data|stem|cef93ac50416e5fa|3773f0e02f5f62a3|280334515fea7e9a|2113801197||t20787.6180947375s|s20801b|20801|rds|local|vector|||0.321||
+model_file_model|stem|1793e8bb5388a112|54a560e19a79606d|2c530c1562a7fbd1|1134135219|stan/model.stan|t20787.6146582114s|s1086b|1086|file|local|vector|||0||
+model_data|stem|ebed2654a0838b10|77b402edb6b70a79|75a1b896507633b4|-1204036396||t20787.6199341313s|s20949b|20949|qs|local|vector|||0||
+load_location_data|function|8b64f3dd728f6edf
+load_dplace_data|function|0feb083e1eaa4b14
+create_stan_data_list|function|d373ebe800e125fe
+model_mcmc_model|stem|58362d4cd8d4706d|9e8f53e330f9d315|20df02f54dff4eeb|-497264644||t20787.6208141955s|s1811894b|1811894|qs|local|vector|||35.943||
+model_draws_model|stem|392fc00d25071b22|331afe0dff528a2e|f11fe51f09c1d9df|-1480409667||t20787.6208167345s|s52904784b|52904784|fst_tbl|local|vector|||0.115||
+model_summary_model|stem|82bc66f869239461|3ecc4623c7ea6efc|2e776232cdddc4f1|-1651580604||t20787.6208759032s|s15869b|15869|fst_tbl|local|vector|||5.07||
+model_diagnostics_model|stem|231af432227314c0|da9b6e4a4050f58f|f11fe51f09c1d9df|-789597928||t20787.6208762743s|s92949b|92949|fst_tbl|local|vector|||0||

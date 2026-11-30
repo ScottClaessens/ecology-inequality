@@ -1,0 +1,36 @@
+data {
+  int<lower=1> N_tips;                        // number of tips
+  int<lower=1> N_tree;                        // number of trees
+  int<lower=1> N_seg;                         // number of tree segments
+  array[N_tree, N_seg] int<lower=1> node_seq; // index of tree nodes
+  array[N_tree, N_seg] int<lower=0> parent;   // index of parent nodes
+  array[N_tree, N_seg] real ts;               // time since parent
+  array[N_tips] int y;                        // observed data
+}
+parameters {
+  vector[N_tree] eta_anc; // ancestral states
+  ordered[2] cuts;        // cut points
+}
+transformed parameters {
+  array[N_tree, N_seg] real eta;
+  for (t in 1:N_tree) {
+    eta[t, node_seq[t, 1]] = eta_anc[t];
+    for (i in 2:N_seg) {
+      eta[t, node_seq[t, i]] = eta[t, parent[t, i]];
+    }
+  }
+}
+model {
+  // prior
+  eta_anc ~ normal(0, 1);
+  cuts ~ normal(0, 3);
+  
+  // likelihood
+  for (i in 1:N_tips) {
+    vector[N_tree] lp = rep_vector(0.0, N_tree);
+    for (t in 1:N_tree) {
+      lp[t] += ordered_logistic_lpmf(y[i] | eta[t, i], cuts);
+    }
+    target += log_sum_exp(lp);
+  }
+}
