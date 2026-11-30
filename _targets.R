@@ -3,7 +3,8 @@ library(stantargets)
 library(targets)
 library(tarchetypes)
 tar_option_set(
-  packages = c("ape", "cmdstanr", "phangorn", "tidyverse", "treeio")
+  packages = c("ape", "bayesplot", "cmdstanr", "ggtree", "phangorn",
+               "posterior", "tidyverse", "treeio")
 )
 tar_source()
 
@@ -103,6 +104,12 @@ list(
   
   # plot predictive check
   tar_target(plot_pp_check, plot_predictive_check(fit_data, fit_draws_model)),
+  
+  # plot tree with ancestral states
+  tar_target(
+    plot_tree_states,
+    plot_tree(data, locations, tree, tree_id, fit_summary_model)
+  ),
   
   # ─────────────────────────────────────────
   # Session info
