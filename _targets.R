@@ -91,7 +91,7 @@ list(
   
   # fit model
   tar_stan_mcmc(
-    model,
+    fit,
     stan_files = "stan/model.stan",
     data = stan_data,
     parallel_chains = 4
