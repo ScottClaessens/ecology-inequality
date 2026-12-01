@@ -4,15 +4,19 @@
 #' @param locations Tibble of location data
 #' @param tree Tree multiphylo object
 #' @param tree_id Indexes for trees
+#' @param linking Dataset used to link glottocodes to societies
 #' @param fit_summary_model Tibble of parameter summaries from fitted model
 #'
 #' @returns A ggplot object
 #'
-plot_tree <- function(data, locations, tree, tree_id, fit_summary_model) {
+plot_tree <- function(data, locations, tree, tree_id, linking, 
+                      fit_summary_model) {
   
   # get dataset
   data <- 
     data |> 
+    dplyr::select(!glottocode) |>
+    left_join(linking, by = "xd_id") |>
     filter(glottocode %in% unique(unlist(locations$descendants))) |> 
     drop_na(class_differentiation) |>
     dplyr::transmute(
@@ -21,6 +25,11 @@ plot_tree <- function(data, locations, tree, tree_id, fit_summary_model) {
       var = ifelse(var %in% 3:5, 3, var),
       var = as.character(var)
     )
+  
+  ####################### slice sample for testing
+  withr::with_seed(1, {
+    data <- slice_sample(data, n = 150) # remove later!
+  })
   
   # get pruned tree
   tree <- keep.tip.multiPhylo(tree[tree_id], tip = data$xd_id)
@@ -86,8 +95,8 @@ plot_tree <- function(data, locations, tree, tree_id, fit_summary_model) {
   ggsave(
     plot = p,
     filename = "plots/tree.pdf",
-    height = 8,
-    width = 8
+    height = 10,
+    width = 10
   )
   
   # return

@@ -47,6 +47,9 @@ list(
   # get world regions file path
   tar_target(world_regions_file, "data/world_regions/world_regions.csv",
              format = "file"),
+  
+  # get glottocode linking file path
+  tar_target(linking_file, "data/tree/glotto2society_v2.dat", format = "file"),
 
   # load tree
   tar_target(tree, read.nexus(tree_file)),
@@ -56,6 +59,9 @@ list(
     world_regions,
     read_csv(world_regions_file, show_col_types = FALSE)
   ),
+  
+  # load linking file
+  tar_target(linking, load_glottocode_linking(linking_file)),
 
   # compute maximum clade credibility tree
   tar_target(mcc_tree, phangorn::mcc(tree)),
@@ -88,14 +94,18 @@ list(
   # ─────────────────────────────────────────
   
   # create data list for stan
-  tar_target(stan_data, create_stan_data_list(data, locations, tree, tree_id)),
+  tar_target(
+    stan_data,
+    create_stan_data_list(data, locations, tree, tree_id, linking)
+  ),
   
   # fit model
   tar_stan_mcmc(
     fit,
     stan_files = "stan/model.stan",
     data = stan_data,
-    parallel_chains = 4
+    parallel_chains = 4,
+    adapt_delta = 0.95
   ),
   
   # ─────────────────────────────────────────
@@ -108,7 +118,7 @@ list(
   # plot tree with ancestral states
   tar_target(
     plot_tree_states,
-    plot_tree(data, locations, tree, tree_id, fit_summary_model)
+    plot_tree(data, locations, tree, tree_id, linking, fit_summary_model)
   ),
   
   # ─────────────────────────────────────────

@@ -4,17 +4,30 @@
 #' @param locations Tibble of location data
 #' @param tree Tree multiphylo object
 #' @param tree_id Indexes for trees
+#' @param linking Dataset used to link glottocodes to societies
 #'
 #' @returns Named list
 #'
-create_stan_data_list <- function(data, locations, tree, tree_id) {
+create_stan_data_list <- function(data, locations, tree, tree_id, linking) {
  
+  # link glottocodes to societies following the same linking
+  # process that was used to create the dplace tree
+  data <-
+    data |>
+    dplyr::select(!glottocode) |>
+    left_join(linking, by = "xd_id")
+  
   # keep only societies with glottocodes in global tree
   glottocodes <- unique(unlist(locations$descendants))
   data <- filter(data, glottocode %in% glottocodes)
   
   # keep only societies with observed data
   data <- drop_na(data, class_differentiation)
+  
+  ####################### slice sample for testing
+  withr::with_seed(1, {
+    data <- slice_sample(data, n = 150) # remove later!
+  })
   
   # get sample of trees
   tree <- keep.tip.multiPhylo(tree[tree_id], tip = data$xd_id)
@@ -28,10 +41,11 @@ create_stan_data_list <- function(data, locations, tree, tree_id) {
   # get number of segments in trees
   n_seg <- length(ape::node.depth(tree[[1]]))
   
-  # initialise tree variables for stan
+  # initialise variables for stan
   stan_node_seq <- matrix(NA, n_tree, n_seg)
   stan_parent <- matrix(NA, n_tree, n_seg)
   stan_ts <- matrix(NA, n_tree, n_seg)
+  stan_coord <- array(NA, c(nrow(stan_node_seq), ncol(stan_node_seq), 3))
   
   # get maximum node depth across all trees
   max_depth <- max(unlist(lapply(tree, \(x) ape::node.depth.edgelength(x))))
@@ -69,6 +83,97 @@ create_stan_data_list <- function(data, locations, tree, tree_id) {
     
   }
   
+  # wrangle location data to include only glottocode descendants in dataset
+  locations <-
+    locations |>
+    rowwise() |>
+    mutate(
+      descendants = list(
+        sort(unique(descendants[descendants %in% data$glottocode]))
+      )
+    )
+  
+  # get locations of nodes
+  for (i in seq_len(nrow(stan_node_seq))) {
+    for (j in seq_len(ncol(stan_node_seq))) {
+      
+      # if node is a tip, use lon-lat coordinates from data
+      if (stan_node_seq[i, j] <= length(tree[[1]]$tip.label)) {
+        
+        lon_lat <-
+          data |>
+          filter(xd_id == tree[[1]]$tip.label[stan_node_seq[i, j]]) |>
+          dplyr::select(longitude, latitude) |>
+          as.numeric()
+        
+      } else {
+        
+        # get descendants as integers
+        descendants_dplace <- 
+          phangorn::Descendants(
+            x = tree[[i]],
+            node = stan_node_seq[i, j],
+            type = "tips"
+          ) |>
+          unlist()
+        
+        # get descendants as glottocodes
+        descendants_dplace <- data$glottocode[descendants_dplace]
+        
+        # if all descendants identical, use average lon-lat from data
+        if (length(unique(descendants_dplace)) == 1) {
+          
+          lon_lat <-
+            data |>
+            filter(glottocode == unique(descendants_dplace)) |>
+            dplyr::summarise(
+              longitude = mean(longitude),
+              latitude = mean(latitude)
+            ) |>
+            as.numeric()
+          
+        } else {
+         
+          # get lon-lat coordinates for this node
+          lon_lat <-
+            locations |>
+            rowwise() |>
+            filter(
+              tree_id == .env$tree_id[i] & 
+                identical(descendants, sort(unique(descendants_dplace)))
+            ) |>
+            ungroup() |>
+            # in case of multiple matches
+            summarise(
+              longitude = mean(longitude),
+              latitude = mean(latitude)
+            ) |>
+            as.numeric()
+           
+        }
+        
+      }
+      
+      # get lon-lat coordinates in radians
+      xlon <- lon_lat[1] * pi / 180
+      xlat <- lon_lat[2] * pi / 180
+      
+      # get x,y,z coordinates on a unit sphere
+      coords <- c()
+      coords[1] <- cos(xlat) * cos(xlon)
+      coords[2] <- cos(xlat) * sin(xlon)
+      coords[3] <- sin(xlat)
+      
+      # add to stan variable
+      stan_coord[i, j, ] <- coords
+      
+    }
+  }
+  
+  # normalise x,y,z coordinates so that maximum distance = 1
+  max_dist <- max(apply(stan_coord, 1, function(x) max(stats::dist(x))))
+  stan_coord <- stan_coord / max_dist
+  
   # get outcome variable
   y <- as.numeric(data$class_differentiation)
   y <- ifelse(y %in% 3:5, 3, y)
@@ -81,6 +186,7 @@ create_stan_data_list <- function(data, locations, tree, tree_id) {
     node_seq = stan_node_seq,
     parent = stan_parent,
     ts = stan_ts,
+    coord = stan_coord,
     y = y
   )
    
