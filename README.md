@@ -12,9 +12,15 @@ To run this code, you will need to [install R](https://www.r-project.org/) and
 the following R packages:
 
 ```r
+# install cran packages
 install.packages(
-  c("ape", "phangorn", "tarchetypes", "targets", "tidyverse", "treeio")
+  c("ape", "BiocManager", "bayesplot", "phangorn", "posterior", 
+    "rnaturalearth", "tarchetypes", "targets", "tidyverse", "treeio")
 )
+
+# install non-cran packages
+install.packages("cmdstanr", repos = "https://stan-dev.r-universe.dev")
+BiocManager::install("ggtree")
 ```
 
 ### Execute code

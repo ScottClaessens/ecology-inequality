@@ -4,7 +4,7 @@ library(targets)
 library(tarchetypes)
 tar_option_set(
   packages = c("ape", "bayesplot", "cmdstanr", "ggtree", "phangorn",
-               "posterior", "tidyverse", "treeio")
+               "posterior", "rnaturalearth", "tidyverse", "treeio")
 )
 tar_source()
 
@@ -120,6 +120,15 @@ list(
     plot_tree_states,
     plot_tree(data, locations, tree, tree_id, linking, fit_summary_model)
   ),
+  
+  # get model predictions
+  tar_target(
+    predictions,
+    get_posterior_predictions(fit_data, fit_draws_model, grid_size = 5)
+  ),
+  
+  # plot model predictions
+  tar_target(plot_predictions, plot_posterior_predictions(predictions)),
   
   # ─────────────────────────────────────────
   # Session info

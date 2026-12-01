@@ -28,7 +28,7 @@ plot_tree <- function(data, locations, tree, tree_id, linking,
   
   ####################### slice sample for testing
   withr::with_seed(1, {
-    data <- slice_sample(data, n = 150) # remove later!
+    data <- slice_sample(data, n = 250) # remove later!
   })
   
   # get pruned tree
